@@ -21,6 +21,6 @@ export const sendRequest = async (
 		xhr.onerror = () => reject(new Error('Network error'));
 		xhr.send(body ?? formData);
 
-		onCancel(() => xhr.abort());
+		options.signal?.addEventListener("abort", () => xhr.abort());
 	});
 };

@@ -6,16 +6,14 @@ export const sendRequest = async (
 	headers: Headers,
 	onCancel: OnCancel
 ): Promise<Response> => {
-	const controller = new AbortController();
 
 	const request: RequestInit = {
 		headers,
 		method: options.method,
 		body: body ?? formData,
-		signal: controller.signal as AbortSignal,
+		signal: options.signal,
 	};
 
-	onCancel(() => controller.abort());
 
 	return await fetch(url, request);
 };

@@ -8,7 +8,6 @@ export const sendRequest = async <T>(
 	onCancel: OnCancel,
 	axiosClient: AxiosInstance
 ): Promise<AxiosResponse<T>> => {
-	const source = axios.CancelToken.source();
 
 	const requestConfig: AxiosRequestConfig = {
 		url,
@@ -17,10 +16,8 @@ export const sendRequest = async <T>(
 		method: options.method,
 		withCredentials: config.WITH_CREDENTIALS,
 		withXSRFToken: config.CREDENTIALS === 'include' ? config.WITH_CREDENTIALS : false,
-		cancelToken: source.token,
+		signal: options.signal,
 	};
-
-	onCancel(() => source.cancel('The user aborted a request.'));
 
 	try {
 		return await axiosClient.request(requestConfig);
