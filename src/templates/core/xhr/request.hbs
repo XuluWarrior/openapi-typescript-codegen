@@ -73,23 +73,21 @@ export const request = <T>(config: OpenAPIConfig, options: ApiRequestOptions): C
 			const body = getRequestBody(options);
 			const headers = await getHeaders(config, options);
 
-			if (!onCancel.isCancelled) {
-				const response = await sendRequest(config, options, url, body, formData, headers, onCancel);
-				const responseBody = getResponseBody(response);
-				const responseHeader = getResponseHeader(response, options.responseHeader);
+			const response = await sendRequest(config, options, url, body, formData, headers, onCancel);
+			const responseBody = getResponseBody(response);
+			const responseHeader = getResponseHeader(response, options.responseHeader);
 
-				const result: ApiResult = {
-					url,
-					ok: isSuccess(response.status),
-					status: response.status,
-					statusText: response.statusText,
-					body: responseHeader ?? responseBody,
-				};
+			const result: ApiResult = {
+				url,
+				ok: isSuccess(response.status),
+				status: response.status,
+				statusText: response.statusText,
+				body: responseHeader ?? responseBody,
+			};
 
-				catchErrorCodes(options, result);
+			catchErrorCodes(options, result);
 
-				resolve(result.body);
-			}
+			resolve(result.body);
 		} catch (error) {
 			reject(error);
 		}
