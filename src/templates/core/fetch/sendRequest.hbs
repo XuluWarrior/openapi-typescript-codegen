@@ -5,7 +5,6 @@ export const sendRequest = async (
 	body: any,
 	formData: FormData | undefined,
 	headers: Headers,
-	onCancel: OnCancel
 ): Promise<Response> => {
 
 	const request: RequestInit = {

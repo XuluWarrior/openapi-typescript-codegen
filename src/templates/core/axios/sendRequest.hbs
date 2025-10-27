@@ -5,7 +5,6 @@ export const sendRequest = async <T>(
 	body: any,
 	formData: FormData | undefined,
 	headers: Record<string, string>,
-	onCancel: OnCancel,
 	axiosClient: AxiosInstance
 ): Promise<AxiosResponse<T>> => {
 

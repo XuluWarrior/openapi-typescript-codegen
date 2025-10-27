@@ -7,8 +7,6 @@ import type { RequestInit, Response } from 'node-fetch';
 import { ApiError } from './ApiError';
 import type { ApiRequestOptions } from './ApiRequestOptions';
 import type { ApiResult } from './ApiResult';
-import { CancelablePromise } from './CancelablePromise';
-import type { OnCancel } from './CancelablePromise';
 import type { OpenAPIConfig } from './OpenAPI';
 
 {{>functions/isDefined}}
@@ -63,34 +61,28 @@ import type { OpenAPIConfig } from './OpenAPI';
  * Request method
  * @param config The OpenAPI configuration object
  * @param options The request options from the service
- * @returns CancelablePromise<T>
+ * @returns Promise<T>
  * @throws ApiError
  */
-export const request = <T>(config: OpenAPIConfig, options: ApiRequestOptions): CancelablePromise<T> => {
-	return new CancelablePromise(async (resolve, reject, onCancel) => {
-		try {
-			const url = getUrl(config, options);
-			const formData = getFormData(options);
-			const body = getRequestBody(options);
-			const headers = await getHeaders(config, options);
+export const request = async <T>(config: OpenAPIConfig, options: ApiRequestOptions): Promise<T> => {
+	const url = getUrl(config, options);
+	const formData = getFormData(options);
+	const body = getRequestBody(options);
+	const headers = await getHeaders(config, options);
 
-			const response = await sendRequest(options, url, body, formData, headers, onCancel);
-			const responseBody = await getResponseBody(response);
-			const responseHeader = getResponseHeader(response, options.responseHeader);
+	const response = await sendRequest(options, url, body, formData, headers);
+	const responseBody = await getResponseBody(response);
+	const responseHeader = getResponseHeader(response, options.responseHeader);
 
-			const result: ApiResult = {
-				url,
-				ok: response.ok,
-				status: response.status,
-				statusText: response.statusText,
-				body: responseHeader ?? responseBody,
-			};
+	const result: ApiResult = {
+		url,
+		ok: response.ok,
+		status: response.status,
+		statusText: response.statusText,
+		body: responseHeader ?? responseBody,
+	};
 
-			catchErrorCodes(options, result);
+	catchErrorCodes(options, result);
 
-			resolve(result.body);
-		} catch (error) {
-			reject(error);
-		}
-	});
+	return result.body;
 };
