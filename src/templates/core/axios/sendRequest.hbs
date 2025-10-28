@@ -3,7 +3,7 @@ export const sendRequest = async <T>(
 	options: ApiRequestOptions,
 	url: string,
 	body: any,
-	formData: FormData | undefined,
+	formData: FormData | URLSearchParams | undefined,
 	headers: Record<string, string>,
 	axiosClient: AxiosInstance
 ): Promise<AxiosResponse<T>> => {
